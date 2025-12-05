@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Accident Hotspots Map</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header h1 {
+            margin: 0;
+            color: #333;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        
+        .header p {
+            margin: 0.5rem 0 0 0;
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .map-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .map-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .map-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .map-content {
+            padding: 0;
+            height: 600px;
+        }
+        
+        .map-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .controls h3 {
+            margin: 0 0 1rem 0;
+            color: #333;
+            font-size: 1.3rem;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .filter-item label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        .filter-item select,
+        .filter-item input {
+            padding: 0.5rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .filter-item select:focus,
+        .filter-item input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-panel h3 {
+            margin: 0 0 1rem 0;
+            color: #333;
+            font-size: 1.3rem;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-card h4 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .info-card p {
+            margin: 0;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .map-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .map-stats {
+                gap: 1rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .map-content {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-map-marked-alt"></i> Traffic Accident Hotspots Map</h1>
+        <p>Interactive visualization of accident prediction hotspots and risk areas</p>
+    </div>
+    
+    <div class="container">
+        <div class="map-container">
+            <div class="map-header">
+                <h2><i class="fas fa-globe-asia"></i> Accident Risk Map</h2>
+                <div class="map-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-markers">-</span>
+                        <span class="stat-label">Total Markers</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="high-risk-count">-</span>
+                        <span class="stat-label">High Risk Areas</span>
+                    </div>
+                </div>
+            </div>
+            <div class="map-content">
+                {{ map_html|safe }}
+            </div>
+        </div>
+        
+        <div class="controls">
+            <h3><i class="fas fa-sliders-h"></i> Map Controls</h3>
+            <div class="filter-group">
+                <div class="filter-item">
+                    <label for="risk-filter">Risk Level</label>
+                    <select id="risk-filter">
+                        <option value="all">All Risk Levels</option>
+                        <option value="high">High Risk (>0.7)</option>
+                        <option value="medium">Medium Risk (0.5-0.7)</option>
+                        <option value="low">Low Risk (<0.5)</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="severity-filter">Severity</label>
+                    <select id="severity-filter">
+                        <option value="all">All Severities</option>
+                        <option value="1">Minor</option>
+                        <option value="2">Moderate</option>
+                        <option value="3">Serious</option>
+                        <option value="4">Fatal</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="date-filter">Date Range</label>
+                    <select id="date-filter">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>&nbsp;</label>
+                    <button class="btn" onclick="applyFilters()">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h3><i class="fas fa-info-circle"></i> Map Information</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i> High Risk Areas</h4>
+                    <p>Red markers indicate areas with confidence scores above 0.7, suggesting high probability of accidents.</p>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-exclamation-circle" style="color: #ffc107;"></i> Medium Risk Areas</h4>
+                    <p>Orange markers show areas with moderate risk (confidence scores between 0.5-0.7).</p>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-check-circle" style="color: #28a745;"></i> Low Risk Areas</h4>
+                    <p>Green markers represent areas with low accident probability (confidence scores below 0.5).</p>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-map-pin"></i> Interactive Features</h4>
+                    <p>Click on markers to view detailed information about cluster assignments and risk scores.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'index' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Prediction
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        // Update stats when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMapStats();
+        });
+        
+        function updateMapStats() {
+            // Count markers by color (risk level)
+            const markers = document.querySelectorAll('.leaflet-marker-icon');
+            const totalMarkers = markers.length;
+            
+            let highRiskCount = 0;
+            markers.forEach(marker => {
+                const parent = marker.parentElement;
+                if (parent && parent.querySelector('.leaflet-popup-content')) {
+                    const popupContent = parent.querySelector('.leaflet-popup-content').textContent;
+                    if (popupContent.includes('Risk:') && parseFloat(popupContent.match(/Risk: ([\d.]+)/)[1]) > 0.7) {
+                        highRiskCount++;
+                    }
+                }
+            });
+            
+            document.getElementById('total-markers').textContent = totalMarkers;
+            document.getElementById('high-risk-count').textContent = highRiskCount;
+        }
+        
+        function applyFilters() {
+            // This function would implement actual filtering logic
+            // For now, it just shows a message
+            alert('Filter functionality will be implemented in future updates!');
+        }
+        
+        // Refresh stats periodically
+        setInterval(updateMapStats, 5000);
+    </script>
+</body>
+</html>

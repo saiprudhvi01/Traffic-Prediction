@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accident Trends & Analysis</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #f8f9fa, #ffffff);
+            color: #222;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        h2 {
+            font-size: 32px;
+            margin: 20px 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            width: 80%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        img {
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .glowing-border {
+            border: 2px solidrgb(17, 184, 203);
+            box-shadow: 0px 0px 15px rgba(8, 180, 254, 0.88);
+            transition: box-shadow 0.3s ease-in-out;
+        }
+
+        .glowing-border:hover {
+            box-shadow: 0px 0px 25px rgba(124, 12, 244, 0.8);
+        }
+        
+    </style>
+</head>
+<body>
+
+    <h2>📊 Accident Trends & Analysis</h2>
+    <br>
+    <br>
+
+    <div class="chart-container glowing-border">
+        <h3>📍 Heatmap of Accidents</h3>
+        <img src="{{ heatmap_graph }}" alt="Accident Heatmap">
+    </div>
+
+    <div class="chart-container glowing-border">
+        <h3>📅 Accident Frequency Over Time</h3>
+        <img src="{{ time_trend_graph }}" alt="Accident Time Trend">
+    </div>
+
+    <div class="chart-container glowing-border">
+        <h3>⏰ Accidents by Hour of the Day</h3>
+        <img src="{{ hourly_trend_graph }}" alt="Accident Hourly Trend">
+    </div>
+
+</body>
+</html>

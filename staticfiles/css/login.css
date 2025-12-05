@@ -1,0 +1,98 @@
+/* General Styles */
+body {
+    background-image: url("{% static 'img/traffic.jpg' %}"); /* Add your image URL */
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Glassmorphism Effect */
+.login, .register {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    padding: 30px;
+    width: 400px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-in-out;
+}
+
+.login:hover, .register:hover {
+    transform: scale(1.05);
+}
+
+/* Input Fields */
+input {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    padding: 10px;
+    width: 100%;
+    border-radius: 5px;
+}
+
+input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Buttons */
+.signin {
+    background: #ff0000;
+    border: none;
+    padding: 10px;
+    width: 100%;
+    border-radius: 5px;
+    transition: all 0.3s;
+    font-weight: bold;
+}
+
+.signin:hover {
+    background: #ff0239;
+    transform: translateY(-3px);
+}
+
+/* Text and Links */
+h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+}
+
+h6 {
+    text-align: center;
+    color: white;
+}
+
+a {
+    color: #ff006a;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+a:hover {
+    color: #fc063b;
+}
+
+/* Error Messages */
+.text-danger {
+    font-size: 14px;
+    display: none;
+}

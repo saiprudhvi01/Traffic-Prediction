@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛑 AI Road Safety: Dynamic Risk Area Analysis</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header h1 {
+            color: #d32f2f;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .location-input {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .location-input h2 {
+            color: #d32f2f;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .input-group input {
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            width: 200px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #d32f2f;
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+        }
+        
+        .analyze-btn {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(211, 47, 47, 0.3);
+        }
+        
+        .quick-locations {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .quick-location-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .quick-location-btn:hover {
+            background: #5a6268;
+        }
+        
+        .current-location {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .current-location h3 {
+            color: #d32f2f;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .location-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .location-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+            min-width: 150px;
+        }
+        
+        .location-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #d32f2f;
+        }
+        
+        .location-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        .risk-statistics {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .risk-statistics h3 {
+            color: #d32f2f;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border-left: 4px solid #d32f2f;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #d32f2f;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .risk-areas {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .risk-areas h3 {
+            color: #d32f2f;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .risk-areas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .risk-area-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+        
+        .risk-area-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .risk-area-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .risk-type {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .risk-score {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .risk-description {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        
+        .risk-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #888;
+        }
+        
+        .safety-recommendations {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .safety-recommendations h3 {
+            color: #d32f2f;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .recommendation-card {
+            padding: 1.5rem;
+            border-radius: 15px;
+            border-left: 4px solid;
+        }
+        
+        .recommendation-card.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        
+        .recommendation-card.info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+        }
+        
+        .recommendation-card.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        
+        .recommendation-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .recommendation-icon {
+            font-size: 1.5rem;
+        }
+        
+        .recommendation-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .recommendation-message {
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .auto-refresh {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #1976d2;
+        }
+        
+        .auto-refresh i {
+            margin-right: 0.5rem;
+        }
+        
+        .navigation {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            margin: 0 0.5rem;
+        }
+        
+        .nav-btn:hover {
+            background: #5a6268;
+            color: white;
+        }
+        
+        .nav-btn.primary {
+            background: #d32f2f;
+        }
+        
+        .nav-btn.primary:hover {
+            background: #b71c1c;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-group input {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .risk-areas-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛑 AI Road Safety</h1>
+        <p>Dynamic Risk Area Analysis - Real-time Accident Hotspot Detection</p>
+    </div>
+    
+    <div class="container">
+        <!-- Location Input -->
+        <div class="location-input">
+            <h2>📍 Enter Coordinates to Analyze Risk Areas</h2>
+            <form method="GET" action="{% url 'map_view' %}">
+                <div class="input-group">
+                    <input type="number" name="lat" step="any" placeholder="Latitude (e.g., 28.7041)" 
+                           value="{{ center_lat }}" required>
+                    <input type="number" name="lon" step="any" placeholder="Longitude (e.g., 77.1025)" 
+                           value="{{ center_lon }}" required>
+                    <button type="submit" class="analyze-btn">
+                        <i class="fas fa-search"></i> Analyze Risk Areas
+                    </button>
+                </div>
+            </form>
+            
+            <div class="quick-locations">
+                <button class="quick-location-btn" onclick="setLocation(28.7041, 77.1025, 'Delhi')">🏙️ Delhi</button>
+                <button class="quick-location-btn" onclick="setLocation(19.0760, 72.8777, 'Mumbai')">🌊 Mumbai</button>
+                <button class="quick-location-btn" onclick="setLocation(13.0827, 80.2707, 'Chennai')">🏛️ Chennai</button>
+                <button class="quick-location-btn" onclick="setLocation(22.5726, 88.3639, 'Kolkata')">🏙️ Kolkata</button>
+                <button class="quick-location-btn" onclick="setLocation(12.9716, 77.5946, 'Bengaluru')">🏙️ Bengaluru</button>
+            </div>
+        </div>
+        
+        <!-- Current Location Info -->
+        <div class="current-location">
+            <h3>🎯 Current Analysis Location</h3>
+            <div class="location-info">
+                <div class="location-item">
+                    <div class="location-value">{{ center_lat|floatformat:4 }}</div>
+                    <div class="location-label">Latitude</div>
+                </div>
+                <div class="location-item">
+                    <div class="location-value">{{ center_lon|floatformat:4 }}</div>
+                    <div class="location-label">Longitude</div>
+                </div>
+                <div class="location-item">
+                    <div class="location-value">{{ location_name|default:"Unknown" }}</div>
+                    <div class="location-label">Location</div>
+                </div>
+                <div class="location-item">
+                    <div class="location-value">{{ last_updated }}</div>
+                    <div class="location-label">Last Updated</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Auto-refresh Notice -->
+        <div class="auto-refresh">
+            <i class="fas fa-sync-alt"></i>
+            <strong>Auto-refresh:</strong> Risk areas are updated every 5 minutes for real-time safety analysis
+        </div>
+        
+        <!-- Risk Statistics -->
+        <div class="risk-statistics">
+            <h3>📊 Risk Area Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ risk_stats.total_areas|default:0 }}</div>
+                    <div class="stat-label">Total Risk Areas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ risk_stats.high_risk_count|default:0 }}</div>
+                    <div class="stat-label">High Risk Areas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ risk_stats.moderate_risk_count|default:0 }}</div>
+                    <div class="stat-label">Moderate Risk</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ risk_stats.average_risk|default:0 }}</div>
+                    <div class="stat-label">Average Risk Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ risk_stats.max_risk|default:0 }}</div>
+                    <div class="stat-label">Highest Risk</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ risk_stats.min_risk|default:0 }}</div>
+                    <div class="stat-label">Lowest Risk</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Risk Areas -->
+        <div class="risk-areas">
+            <h3>🚨 Identified Risk Areas</h3>
+            <div class="risk-areas-grid">
+                {% for area in risk_areas %}
+                <div class="risk-area-card" style="border-left-color: {{ area.color }}">
+                    <div class="risk-area-header">
+                        <div class="risk-type">{{ area.risk_type }}</div>
+                        <div class="risk-score" style="background-color: {{ area.color }}">
+                            {{ area.risk_score }}
+                        </div>
+                    </div>
+                    <div class="risk-description">{{ area.description }}</div>
+                    <div class="risk-details">
+                        <span><i class="fas fa-map-marker-alt"></i> {{ area.distance_km }}km away</span>
+                        <span><i class="fas fa-exclamation-triangle"></i> {{ area.severity }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Safety Recommendations -->
+        <div class="safety-recommendations">
+            <h3>🛡️ Safety Recommendations</h3>
+            <div class="recommendations-grid">
+                {% for rec in safety_recommendations %}
+                <div class="recommendation-card {{ rec.type }}">
+                    <div class="recommendation-header">
+                        <div class="recommendation-icon">{{ rec.icon }}</div>
+                        <div class="recommendation-title">{{ rec.title }}</div>
+                    </div>
+                    <div class="recommendation-message">{{ rec.message }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="navigation">
+            <a href="{% url 'home' %}" class="nav-btn">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="{% url 'dashboard' %}" class="nav-btn primary">
+                <i class="fas fa-brain"></i> AI Dashboard
+            </a>
+            <a href="{% url 'visualizations' %}" class="nav-btn">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        // Set location from quick location buttons
+        function setLocation(lat, lon, name) {
+            document.querySelector('input[name="lat"]').value = lat;
+            document.querySelector('input[name="lon"]').value = lon;
+            
+            // Auto-submit the form
+            document.querySelector('form').submit();
+        }
+        
+        // Auto-refresh every 5 minutes
+        const refreshInterval = {{ refresh_interval|default:300 }};
+        if (refreshInterval > 0) {
+            setTimeout(() => {
+                window.location.reload();
+            }, refreshInterval * 1000);
+        }
+        
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Add loading animation for form submission
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('.analyze-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
